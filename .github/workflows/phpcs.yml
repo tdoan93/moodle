@@ -18,14 +18,27 @@ jobs:
           php-version: '8.2'
           tools: composer
 
+      - name: Allow Composer plugins
+        run: |
+          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+
       - name: Install Moodle coding standard
         run: |
           composer global config minimum-stability dev
           composer global require moodlehq/moodle-cs
 
-      - name: Run PHP_CodeSniffer
+      - name: Run PHPCS
         run: |
+          mkdir -p reports
           ~/.composer/vendor/bin/phpcs \
-            --standard=moodle \
-            --report=summary \
+            --report-json=reports/phpcs.json \
+            --report-csv=reports/phpcs.csv \
+            --report-source=reports/phpcs-source.txt \
             .
+
+      - name: Upload PHPCS reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpcs-reports
+          path: reports/
