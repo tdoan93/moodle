@@ -1,5 +1,5 @@
 
-name: Moodle Code Quality
+name: Moodle 6.0 Code Quality
 
 on:
   workflow_dispatch:
@@ -12,15 +12,31 @@ jobs:
       - name: Checkout Moodle
         uses: actions/checkout@v4
 
+      - name: Record Moodle revision
+        run: |
+          echo "Analyzed commit: $(git rev-parse HEAD)"
+
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           tools: composer
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.11'
+
+      - name: Install Node dependencies
+        run: npm install
+
+      - name: Generate third-party exclusions
+        run: npx grunt ignorefiles
 
       - name: Allow Composer plugins
         run: |
-          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global config --no-plugins \
+            allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
 
       - name: Install Moodle coding standard
         run: |
@@ -30,7 +46,9 @@ jobs:
       - name: Run PHPCS
         run: |
           mkdir -p reports
+
           ~/.composer/vendor/bin/phpcs \
+            --extensions=php \
             --report-json=reports/phpcs.json \
             --report-csv=reports/phpcs.csv \
             --report-source=reports/phpcs-source.txt \
@@ -40,5 +58,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: phpcs-reports
+          name: moodle-6-quality-reports
           path: reports/
