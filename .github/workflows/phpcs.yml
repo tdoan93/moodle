@@ -1,3 +1,4 @@
+
 name: Moodle Code Quality
 
 on:
@@ -16,6 +17,10 @@ jobs:
         with:
           php-version: '8.2'
           tools: composer
+
+      - name: Allow Composer plugins
+        run: |
+          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
 
       - name: Install Moodle coding standard
         run: |
